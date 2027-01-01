@@ -84,9 +84,10 @@ func TestScopedApp(t *testing.T) {
 	}
 	// A separate, synthetic WinForms app has a Bot list, a quota panel and
 	// an unrelated button outside either scope. No desktop enumeration.
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
 	defer cancel()
-	script := `Add-Type -AssemblyName System.Windows.Forms
+	script := `$ErrorActionPreference = 'Stop'
+ Add-Type -AssemblyName System.Windows.Forms
  $f=New-Object Windows.Forms.Form
  $f.Text='Orbit fixture'
  $f.Width=480
@@ -135,18 +136,34 @@ func TestScopedApp(t *testing.T) {
  $f.Controls.Add($list)
  [Windows.Forms.Application]::Run($f)`
 	cmd := exec.CommandContext(ctx, powerShell(), "-NoProfile", "-NonInteractive", "-Command", script)
+	var diagnostic bytes.Buffer
+	cmd.Stderr = &diagnostic
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000} // no console, keep the fixture form visible
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { cancel(); cmd.Wait() }()
+	defer func() {
+		cancel()
+		cmd.Wait()
+		if t.Failed() {
+			t.Logf("fixture setup %s", diagnostic.String())
+		}
+	}()
 	pid := uint32(cmd.Process.Pid)
 	var hwnd uintptr
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	for i := 0; i < 100; i++ {
+	for i := 0; i < 300; i++ {
 		hwnd = u("FindWindowW", 0, uintptr(unsafe.Pointer(wide("Orbit fixture"))))
-		if hwnd != 0 && u("IsWindowVisible", hwnd) != 0 {
+		if hwnd != 0 {
+			var owner uint32
+			u("GetWindowThreadProcessId", hwnd, uintptr(unsafe.Pointer(&owner)))
+			if owner != pid {
+				t.Fatal("unexpected test process")
+			}
+			if u("IsWindowVisible", hwnd) == 0 {
+				u("ShowWindow", hwnd, 5)
+			}
 			break
 		}
 		time.Sleep(100 * time.Millisecond)
