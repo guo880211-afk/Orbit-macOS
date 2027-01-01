@@ -117,17 +117,21 @@ func TestScopedApp(t *testing.T) {
  $list.Text='Tasks'
  $list.AccessibleName='Tasks'
  $list.SetBounds(10,280,400,130)
- $row=New-Object Windows.Forms.Panel
+ $row=New-Object Windows.Forms.Button
  $row.Name='task-row'
- $row.AccessibleRole='ListItem'
+ $row.Text='Build report'
  $row.SetBounds(10,25,320,75)
- $badge=New-Object Windows.Forms.PictureBox
+ $badge=New-Object Windows.Forms.Label
  $badge.Name='status-icon'
- $badge.AccessibleName='Planning'
- $badge.AccessibleRole='Graphic'
- $badge.SetBounds(5,5,36,36)
+ $badge.Text='Task status: Planning'
+ $badge.AccessibleName='Task status: Planning'
+ $badge.SetBounds(5,5,250,36)
  $row.Controls.Add($badge)
  $list.Controls.Add($row)
+ $noise=New-Object Windows.Forms.Button
+ $noise.Text='Working'
+ $noise.SetBounds(10,102,180,24)
+ $list.Controls.Add($noise)
  $f.Controls.Add($list)
  [Windows.Forms.Application]::Run($f)`
 	cmd := exec.CommandContext(ctx, powerShell(), "-NoProfile", "-NonInteractive", "-Command", script)

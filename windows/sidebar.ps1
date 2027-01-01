@@ -59,6 +59,12 @@ function Visit($node, $zone, $key, $level, $parts) {
             $key = "row$script:seq"
             if ($v.AutomationId -match '^(task|session|agent)[-_][a-z0-9_-]{6,}$') { $key = 'id' + $v.AutomationId.GetHashCode() }
         }
+        # Only accept text carrying its own explicit status label inside a row.
+        # A bare title such as "Working" must not trigger the activity light.
+        if ($key -and $kind -eq 'Text' -and $v.Name -match '^(?:任务状态|执行状态|Task status|Agent status)\s*[:：]\s*([^:：]{1,32})$') {
+            [void]$badges.Add(@{key=$key;state=$Matches[1].Trim()})
+            return
+        }
         if ($key -and ($kind -eq 'Image' -or $style -match 'task-status|session-status|agent-status|status-badge|status-icon')) {
             $state = $v.Name.Trim()
             if ($state.Length -le 32) { [void]$badges.Add(@{key=$key;state=$state}) }
