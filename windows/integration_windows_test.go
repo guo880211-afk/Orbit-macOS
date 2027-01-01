@@ -90,7 +90,7 @@ func TestScopedApp(t *testing.T) {
  $f=New-Object Windows.Forms.Form
  $f.Text='Orbit fixture'
  $f.Width=480
- $f.Height=400
+ $f.Height=510
  $group=New-Object Windows.Forms.GroupBox
  $group.Text='Bot List'
  $group.AccessibleName='Bot List'
@@ -113,6 +113,22 @@ func TestScopedApp(t *testing.T) {
  $text.SetBounds(15,25,200,30)
  $panel.Controls.Add($text)
  $f.Controls.Add($panel)
+ $list=New-Object Windows.Forms.GroupBox
+ $list.Text='Tasks'
+ $list.AccessibleName='Tasks'
+ $list.SetBounds(10,280,400,130)
+ $row=New-Object Windows.Forms.Panel
+ $row.Name='task-row'
+ $row.AccessibleRole='ListItem'
+ $row.SetBounds(10,25,320,75)
+ $badge=New-Object Windows.Forms.PictureBox
+ $badge.Name='status-icon'
+ $badge.AccessibleName='Planning'
+ $badge.AccessibleRole='Graphic'
+ $badge.SetBounds(5,5,36,36)
+ $row.Controls.Add($badge)
+ $list.Controls.Add($row)
+ $f.Controls.Add($list)
  [Windows.Forms.Application]::Run($f)`
 	cmd := exec.CommandContext(ctx, powerShell(), "-NoProfile", "-NonInteractive", "-Command", script)
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000} // no console, keep the fixture form visible
@@ -142,9 +158,9 @@ func TestScopedApp(t *testing.T) {
 			traceFixture(t, ctx, c.path, pid, name)
 			t.Fatalf("expected only Bot list, got %+v", got)
 		}
-		if name == buddyName && (got.Count != 0 || len(got.Meters) != 1 || got.Meters[0].Value != "39%") {
+		if name == buddyName && (got.Count != 1 || len(got.Meters) != 1 || got.Meters[0].Value != "39%") {
 			traceFixture(t, ctx, c.path, pid, name)
-			t.Fatalf("expected only usage panel, got %+v", got)
+			t.Fatalf("expected a planning badge and usage panel, got %+v", got)
 		}
 	}
 	u("ShowWindow", hwnd, 0)
@@ -182,7 +198,7 @@ func traceFixture(t *testing.T, ctx context.Context, path string, pid uint32, na
 	code := strings.NewReplacer(
 		"if ($p.Path", "Write-Host 'fixture-process' ($p.Path -eq $target.Path) $p.MainWindowHandle; if ($p.Path",
 		"if ($root.Current", "Write-Host 'fixture-root' $root.Current.ProcessId $p.Id $root.Current.IsOffscreen; if ($root.Current",
-		"$v = $node.Current", "$v = $node.Current; Write-Host 'fixture-control' $v.ControlType.ProgrammaticName $v.ProcessId $v.IsOffscreen $zone",
+		"$v = $node.Current", "$v = $node.Current; Write-Host 'fixture-control' $v.ControlType.ProgrammaticName $v.ProcessId $v.IsOffscreen $zone $v.ClassName $v.AutomationId",
 	).Replace(sidebarScript)
 	cmd := exec.CommandContext(ctx, powerShell(), "-NoProfile", "-NonInteractive", "-Command", code)
 	cmd.Stdin = bytes.NewReader(append(body, '\n'))

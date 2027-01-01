@@ -121,6 +121,8 @@ type request struct {
 	cancel      context.CancelFunc
 	last        result
 	stamp, next time.Time
+	panelMeters []meter
+	observed    time.Time
 }
 type polling map[string]*request
 
@@ -237,9 +239,21 @@ func (p polling) collect(i inventory, prefs settings, now time.Time) snapshot {
 		side := p.get(name, key, now, 14*time.Second, 5*time.Second, 8*time.Second, func(ctx context.Context) result {
 			return result{observation: readPanel(ctx, name, c)}
 		})
+		r := p[name]
+		if len(side.Meters) > 0 {
+			r.panelMeters = side.Meters
+			r.observed = r.stamp
+		} else if now.Sub(r.observed) >= 0 && now.Sub(r.observed) < 5*time.Minute {
+			side.Meters = fresh(r.panelMeters, now)
+			if len(side.Meters) > 0 {
+				s.hints[name] = "上次读数  " + r.observed.Local().Format("15:04")
+			}
+		}
 		s.panels[name] = side.observation
 		if !side.Known && !s.cloud[name].Known {
-			s.hints[name] = "列表未确认，请展开任务列表"
+			if len(side.Meters) == 0 {
+				s.hints[name] = "列表未确认，请展开任务列表"
+			}
 		}
 	}
 	return s

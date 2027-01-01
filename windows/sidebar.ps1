@@ -26,6 +26,13 @@ function Visit($node, $zone, $key, $level, $parts) {
     $v = $node.Current
     if ($v.ProcessId -ne $script:activeId -or $v.IsPassword -or $v.IsOffscreen) { return }
     $kind = $v.ControlType.ProgrammaticName.Split('.')[-1]
+    # Some UIA bridges expose native WinForms controls as generic panes.
+    # Only use known widget classes. Never treat an arbitrary pane as a status.
+    if ($kind -eq 'Pane' -and $zone) {
+        if ($v.ClassName -match '^WindowsForms[0-9]+[.]BUTTON[.]') { $kind = 'Button' }
+        elseif ($v.ClassName -match '^WindowsForms[0-9]+[.]STATIC[.]') { $kind = 'Text' }
+        elseif ($v.ClassName -match '^WindowsForms[0-9]+[.]EDIT[.]') { return }
+    }
     if ($kind -in @('Edit','Menu','MenuItem','ToolBar','ComboBox')) { return }
     $style = $v.ClassName + ' ' + $v.AutomationId
     if ($style -match '(?i)(chat-messages|message-list|transcript|composer|editor|chat-pane|chat-message|group-header|section-header|scheduled-tasks|automations)') { return }
@@ -77,7 +84,7 @@ function Visit($node, $zone, $key, $level, $parts) {
     }
 }
 foreach ($id in $target.PIDs) {
-    $p = [Diagnostics.Process]::GetProcessById($id)
+    try { $p = [Diagnostics.Process]::GetProcessById($id) } catch { continue }
     if ($p.Path -ne $target.Path -or $p.MainWindowHandle -eq 0) { continue }
     $script:activeId = $p.Id
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
