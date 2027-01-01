@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -54,6 +55,53 @@ func (c canvas) dot(x, y int) {
 	g("SelectObject", dc, ob)
 	g("DeleteObject", b)
 }
+
+var logos = map[string]uintptr{}
+
+func releaseIcons() {
+	for path, handle := range logos {
+		if handle != 0 {
+			u("DestroyIcon", handle)
+		}
+		delete(logos, path)
+	}
+}
+func updateIcons() {
+	keep := map[string]bool{}
+	for _, r := range rows {
+		path := r.IconPath
+		if path == "" {
+			continue
+		}
+		keep[path] = true
+		if _, ok := logos[path]; ok {
+			continue
+		}
+		var small uintptr
+		shell.NewProc("ExtractIconExW").Call(uintptr(unsafe.Pointer(wide(path))), 0, 0, uintptr(unsafe.Pointer(&small)), 1)
+		logos[path] = small
+	}
+	for path, v := range logos {
+		if !keep[path] {
+			if v != 0 {
+				u("DestroyIcon", v)
+			}
+			delete(logos, path)
+		}
+	}
+}
+func (c canvas) logo(r row, x, y int) {
+	if h := logos[r.IconPath]; h != 0 {
+		u("DrawIconEx", uintptr(c), uintptr(px(x)), uintptr(px(y)), h, uintptr(px(18)), uintptr(px(18)), 0, 0, 3)
+		return
+	}
+	short := map[string]string{"Codex": "C", agyName: "A", botName: "Bot", buildName: "GB", buddyName: "W"}
+	label := short[r.Name]
+	if label == "" {
+		label = string([]rune(r.Name)[0])
+	}
+	c.text(x, y, 24, 18, 12, 600, accent, label, false)
+}
 func draw(c canvas, now time.Time) {
 	dc := uintptr(c)
 	b := g("CreateSolidBrush", bg)
@@ -70,15 +118,13 @@ func draw(c canvas, now time.Time) {
 			c.text(48, 0, 122, 42, 13, 400, dim, "等待客户端", false)
 		}
 		for i, r := range rows {
-			x := 45 + i*130
+			x := 43 + i*106
+			c.logo(r, x, 12)
 			if r.Count > 0 {
-				c.dot(x, 17)
+				c.dot(x+16, 8)
 			}
-			label := r.Name
-			if r.Name == "Codex" {
-				label += "  " + r.Week.label(now)
-			}
-			c.text(x+14, 0, 112, 42, 14, 600, white, label, false)
+			label := strings.ReplaceAll(r.weekly(now), " / ", "/")
+			c.text(x+25, 0, 80, 42, 13, 600, white, label, false)
 		}
 		return
 	}
@@ -86,40 +132,36 @@ func draw(c canvas, now time.Time) {
 	c.text(243, 0, 32, 46, 18, 400, dim, "—", false)
 	c.text(285, 0, 30, 46, 16, 400, dim, "↗", false)
 	if len(rows) == 0 {
-		c.text(18, 45, 288, 40, 14, 400, dim, "等待 Codex 或 Antigravity 启动", false)
+		c.text(18, 45, 288, 40, 14, 400, dim, "等待 AI 客户端启动 · 右键接入额度", false)
 	}
-	reset := "暂无周额度记录"
 	for i, r := range rows {
 		y := 46 + i*42
 		if r.Count > 0 {
 			c.dot(16, y+16)
 		}
-		c.text(32, y, 112, 40, 15, 600, white, r.Name, false)
+		c.logo(r, 29, y+11)
+		c.text(53, y, 99, 40, 14, 600, white, r.Name, false)
 		status := "空闲"
 		col := uintptr(dim)
+		if r.Uncertain {
+			status = "未确认"
+		}
 		if r.Count > 0 {
 			status = fmt.Sprintf("%d 项执行中", r.Count)
 			col = white
 		}
-		c.text(146, y, 85, 40, 13, 400, col, status, false)
-		if r.Name == "Codex" {
-			c.text(225, y, 80, 40, 14, 600, accent, "周 "+r.Week.label(now), true)
-			if r.Week.label(now) != "—" {
-				reset = "周重置  " + r.Week.Reset.Local().Format("01/02 15:04")
-			}
+		c.text(151, y, 75, 40, 12, 400, col, status, false)
+		label := "周 " + r.weekly(now)
+		if strings.Contains(label, "/") {
+			label = strings.ReplaceAll(label, " / ", "/")
 		}
+		c.text(223, y, 87, 40, 13, 600, accent, label, true)
 	}
 	if details {
-		y := 46 + max(1, len(rows))*42
-		ctx := "—"
-		for _, r := range rows {
-			if r.Context != "" {
-				ctx = r.Context
-			}
+		y := 46 + len(rows)*42
+		for idx, line := range selectedRow().lines(now) {
+			c.text(14, y+24*idx, 296, 24, 13, 400, accent, line, false)
 		}
-		c.text(18, y, 185, 26, 13, 500, accent, reset, false)
-		c.text(205, y, 100, 26, 13, 500, white, "CTX  "+ctx, true)
-		c.text(18, y+24, 290, 22, 12, 400, dim, "Codex  ·  最近活跃任务的上下文剩余", false)
 	}
 }
 func paint(hwnd uintptr) {

@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -37,27 +36,6 @@ func includeHost(start *time.Time, pid uint32) {
 		*start = t
 	}
 }
-func clients() hosts {
-	var h hosts
-	snapshot, err := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
-	if err != nil {
-		return h
-	}
-	defer syscall.CloseHandle(snapshot)
-	var p syscall.ProcessEntry32
-	p.Size = uint32(unsafe.Sizeof(p))
-	for e := syscall.Process32First(snapshot, &p); e == nil; e = syscall.Process32Next(snapshot, &p) {
-		switch strings.ToLower(syscall.UTF16ToString(p.ExeFile[:])) {
-		case "codex.exe", "codex-x86_64-pc-windows-msvc.exe":
-			includeHost(&h.codex, p.ProcessID)
-		case "antigravity.exe", "antigravity ide.exe":
-			includeHost(&h.desktop, p.ProcessID)
-		case "agy.exe":
-			includeHost(&h.cli, p.ProcessID)
-		}
-	}
-	return h
-}
 func demoRows(now time.Time) []row {
 	return []row{
 		{Name: "Codex", Count: 1, Week: quota{now, now.Add(48 * time.Hour), 72}, Context: "71%"},
@@ -79,12 +57,44 @@ func monitor(hwnd uintptr, demo bool) {
 		base = filepath.Join(home, ".codex")
 	}
 	var state cache
+	poll := polling{}
+	defer poll.clear()
+	var generation uint64
 	for {
-		rows := state.read(filepath.Join(base, "sessions"), filepath.Join(home, ".gemini"), clients(), time.Now())
-		updates <- rows
+		prefs, gen := current()
+		if generation != gen {
+			poll.clear()
+			generation = gen
+		}
+		now := time.Now()
+		inventory := clients()
+		signals := poll.collect(inventory, prefs, now)
+		baseRows := state.read(filepath.Join(base, "sessions"), filepath.Join(home, ".gemini"), inventory.hosts, now)
+		if prefs["agy"].Path != "" && inventory.apps[agyName].path == "" {
+			if info, e := os.Stat(prefs["agy"].Path); e == nil && info.Mode().IsRegular() {
+				baseRows = append(baseRows, row{Name: agyName})
+			}
+		}
+		if prefs["grok"].Path != "" && inventory.apps[buildName].path == "" && inventory.apps[botName].path == "" {
+			if info, e := os.Stat(prefs["grok"].Path); e == nil && info.Mode().IsRegular() {
+				baseRows = append(baseRows, row{Name: buildName})
+			}
+		}
+		observed := inventory.local(home, now, baseRows)
+		for n, r := range observed {
+			observed[n] = signals.merge(r, now)
+		}
+		if _, latest := current(); latest != gen {
+			continue
+		}
+		updates <- observed
 		post.Call(hwnd, refresh, 0, 0)
-		time.Sleep(4 * time.Second)
+		select {
+		case <-wake:
+		case <-time.After(2 * time.Second):
+		}
 	}
+
 }
 
 var (
@@ -162,13 +172,25 @@ func bounds() rect {
 	u("SystemParametersInfoW", 48, 0, uintptr(unsafe.Pointer(r)), 0)
 	return *r
 }
+
+var selected string
+var isDemo bool
+
+func selectedRow() row {
+	for _, r := range rows {
+		if r.Name == selected {
+			return r
+		}
+	}
+	return row{}
+}
 func layout(hwnd uintptr, initial bool) {
 	w, h := 324, 54+max(1, len(rows))*42
 	if details {
-		h += 56
+		h += 8 + 24*len(selectedRow().lines(time.Now()))
 	}
 	if compact {
-		w = 52 + max(1, len(rows))*130
+		w = 52 + max(1, len(rows))*106
 		h = 42
 	}
 	width, height = px(w), px(h)
@@ -199,6 +221,9 @@ func menu(hwnd uintptr) {
 	for i, text := range []string{"展开星轨", "收为小条", "隐藏到托盘", "退出星轨"} {
 		u("AppendMenuW", m, 0, uintptr(i+1), uintptr(unsafe.Pointer(wide(text))))
 	}
+	if !isDemo {
+		connections(m)
+	}
 	p := new(point)
 	u("GetCursorPos", uintptr(unsafe.Pointer(p)))
 	u("SetForegroundWindow", hwnd)
@@ -214,11 +239,16 @@ func menu(hwnd uintptr) {
 		}
 	case 4:
 		u("DestroyWindow", hwnd)
+	default:
+		if !isDemo {
+			configure(hwnd, cmd)
+		}
 	}
 }
 func windowProc(hwnd, msg, w, l uintptr) uintptr {
 	switch msg {
 	case 2: // WM_DESTROY
+		releaseIcons()
 		notify(hwnd, 2)
 		u("PostQuitMessage", 0)
 	case 15:
@@ -238,15 +268,21 @@ func windowProc(hwnd, msg, w, l uintptr) uintptr {
 		case compact && x >= px(42):
 			compact = false
 			layout(hwnd, false)
-		case !compact && y < px(48) && x >= px(278):
+		case !compact && y < px(46) && x >= px(278):
 			compact = true
 			layout(hwnd, false)
-		case !compact && y < px(48) && x >= px(238):
+		case !compact && y < px(46) && x >= px(238):
 			if notify(hwnd, 1) {
 				u("ShowWindow", hwnd, 0)
 			}
-		case !compact && y >= px(48) && len(rows) > 0 && rows[0].Name == "Codex":
-			details = !details
+		case !compact && y >= px(46):
+			idx := (y*96/scale - 46) / 42
+			if idx >= 0 && idx < len(rows) {
+				details = !details || selected != rows[idx].Name
+				selected = rows[idx].Name
+			} else {
+				details = false
+			}
 			layout(hwnd, false)
 		default:
 			u("ReleaseCapture")
@@ -267,7 +303,8 @@ func windowProc(hwnd, msg, w, l uintptr) uintptr {
 	case refresh:
 		select {
 		case rows = <-updates:
-			if len(rows) == 0 || rows[0].Name != "Codex" {
+			updateIcons()
+			if selectedRow().Name == "" {
 				details = false
 			}
 			layout(hwnd, false)
@@ -293,6 +330,10 @@ func main() {
 		}
 	}
 	demo := len(os.Args) > 1 && os.Args[1] == "--demo"
+	isDemo = demo
+	if !demo {
+		loadSettings()
+	}
 	name := "Orbit.Status.Windows"
 	title := "星轨 Orbit"
 	if demo {

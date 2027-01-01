@@ -12,11 +12,15 @@ import (
 
 type hosts struct{ codex, desktop, cli time.Time }
 type row struct {
-	Name    string
-	Count   int
-	Week    quota
-	Context string
-	Latest  time.Time
+	Meters    []meter
+	Uncertain bool
+	Hint      string
+	IconPath  string
+	Name      string
+	Count     int
+	Week      quota
+	Context   string
+	Latest    time.Time
 }
 type record struct {
 	size     int64
