@@ -140,7 +140,9 @@ func (i inventory) local(home string, now time.Time, base []row) []row {
 		r := row{Name: name, IconPath: app.path}
 		switch name {
 		case buildName:
-			r.Count = localGrok(home, false, i.buildWorkers, now)
+			if !app.since.IsZero() {
+				r.Count = localGrok(home, false, i.buildWorkers, now)
+			}
 		case botName:
 			r.Count = localGrok(home, true, i.botWorkers, now)
 		case buddyName:

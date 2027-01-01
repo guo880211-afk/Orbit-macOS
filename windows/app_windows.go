@@ -39,7 +39,10 @@ func includeHost(start *time.Time, pid uint32) {
 func demoRows(now time.Time) []row {
 	return []row{
 		{Name: "Codex", Count: 1, Week: quota{now, now.Add(48 * time.Hour), 72}, Context: "71%"},
-		{Name: "Antigravity"},
+		{Name: agyName, Meters: []meter{{"Gemini", "周", "64%", now.Add(30 * time.Hour)}, {"Gemini", "5h", "81%", now.Add(2 * time.Hour)}, {"Claude/GPT", "周", "52%", now.Add(31 * time.Hour)}, {"Claude/GPT", "5h", "75%", now.Add(time.Hour)}}},
+		{Name: buildName, Meters: []meter{{"共享", "周", "87.5%", now.Add(48 * time.Hour)}}},
+		{Name: botName, Count: 1, Meters: []meter{{"共享", "周", "87.5%", now.Add(48 * time.Hour)}}},
+		{Name: buddyName, Meters: []meter{{"", "周", "53%", now.Add(24 * time.Hour)}, {"", "积分", "1280 积分", time.Time{}}}},
 	}
 }
 func monitor(hwnd uintptr, demo bool) {
@@ -60,6 +63,7 @@ func monitor(hwnd uintptr, demo bool) {
 	poll := polling{}
 	defer poll.clear()
 	var generation uint64
+	seenGrok := map[string]string{}
 	for {
 		prefs, gen := current()
 		if generation != gen {
@@ -75,10 +79,23 @@ func monitor(hwnd uintptr, demo bool) {
 				baseRows = append(baseRows, row{Name: agyName})
 			}
 		}
-		if prefs["grok"].Path != "" && inventory.apps[buildName].path == "" && inventory.apps[botName].path == "" {
-			if info, e := os.Stat(prefs["grok"].Path); e == nil && info.Mode().IsRegular() {
-				baseRows = append(baseRows, row{Name: buildName})
+		// Retain a closed Grok client only if it was observed in this session,
+		// the executable still exists, and the user connected the cloud CLI.
+		// A shared subscription alone never proves that either app is present.
+		for _, name := range []string{buildName, botName} {
+			if c, ok := inventory.apps[name]; ok {
+				seenGrok[name] = c.path
+				continue
 			}
+			path := seenGrok[name]
+			if path == "" || prefs["grok"].Path == "" {
+				continue
+			}
+			if f, e := os.Stat(path); e != nil || !f.Mode().IsRegular() {
+				delete(seenGrok, name)
+				continue
+			}
+			inventory.apps[name] = client{path: path}
 		}
 		observed := inventory.local(home, now, baseRows)
 		for n, r := range observed {

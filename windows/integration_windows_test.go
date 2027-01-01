@@ -115,7 +115,7 @@ func TestScopedApp(t *testing.T) {
  $f.Controls.Add($panel)
  [Windows.Forms.Application]::Run($f)`
 	cmd := exec.CommandContext(ctx, powerShell(), "-NoProfile", "-NonInteractive", "-Command", script)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000} // no console, keep the fixture form visible
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -126,12 +126,12 @@ func TestScopedApp(t *testing.T) {
 	defer runtime.UnlockOSThread()
 	for i := 0; i < 100; i++ {
 		hwnd = u("FindWindowW", 0, uintptr(unsafe.Pointer(wide("Orbit fixture"))))
-		if hwnd != 0 {
+		if hwnd != 0 && u("IsWindowVisible", hwnd) != 0 {
 			break
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	if hwnd == 0 {
+	if hwnd == 0 || u("IsWindowVisible", hwnd) == 0 {
 		t.Fatal("fixture window not created")
 	}
 	time.Sleep(time.Second)
@@ -147,6 +147,11 @@ func TestScopedApp(t *testing.T) {
 			t.Fatalf("expected only usage panel, got %+v", got)
 		}
 	}
+	u("ShowWindow", hwnd, 0)
+	if got := readPanel(ctx, botName, c); got.Count != 0 || got.Known {
+		t.Fatal("hidden window counted")
+	}
+	u("ShowWindow", hwnd, 5)
 	c.path += ".other"
 	if got := readPanel(ctx, botName, c); got.Count != 0 || got.Known {
 		t.Fatal("different executable path accepted")

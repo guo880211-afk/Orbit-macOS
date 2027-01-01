@@ -24,12 +24,12 @@ func TestWindowsPanel(t *testing.T) {
 	defer u("DestroyWindow", hwnd)
 	updates <- demoRows(time.Now())
 	u("SendMessageW", hwnd, refresh, 0, 0)
-	if len(rows) != 2 || height != 138 {
+	if len(rows) != 5 || height != 264 {
 		t.Fatal("demo")
 	}
 	click := func(x, y int) { u("SendMessageW", hwnd, 0x201, 1, uintptr(x+y*65536)) }
 	click(80, 60)
-	if !details || height != 194 {
+	if !details || height != 320 {
 		t.Fatal("expand quota")
 	}
 	click(290, 20)
@@ -37,8 +37,16 @@ func TestWindowsPanel(t *testing.T) {
 		t.Fatal("collapse")
 	}
 	click(60, 20)
-	if compact || !details || height != 194 {
+	if compact || !details || height != 320 {
 		t.Fatal("restore")
+	}
+	click(80, 100)
+	if selected != agyName || !details || height != 368 {
+		t.Fatal("independent 5h and weekly groups", selected, height)
+	}
+	click(80, 185)
+	if selected != botName || !details || height != 296 {
+		t.Fatal("Bot details", selected, height)
 	}
 	dc := u("GetDC", hwnd)
 	defer u("ReleaseDC", hwnd, dc)

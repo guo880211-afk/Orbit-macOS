@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -55,5 +57,32 @@ func TestLocalProjects(t *testing.T) {
 		if projectActive([]byte(line+"\n"+end), now.Add(-time.Minute), now) {
 			t.Fatal("ended")
 		}
+	}
+}
+
+func TestHomeSignals(t *testing.T) {
+	home := t.TempDir()
+	write := func(name, body string) {
+		p := filepath.Join(home, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(p, now, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(".grok/agent-host-daemon/lifecycle/heartbeat.json", `{"pid":33,"activeTurns":2,"stopping":false,"wallMs":1800000000000}`)
+	if localGrok(home, false, processes{33: now.Add(-time.Minute)}, now) != 2 {
+		t.Fatal("local Build data")
+	}
+	line := `{"timestamp":"2027-01-15T08:00:00Z","type":"assistant","status":"running"}`
+	for _, name := range []string{".workbuddy/projects/demo/task.jsonl", ".codebuddy/projects/demo/task.jsonl", ".workbuddy/projects/demo/agent-side.jsonl", ".workbuddy/projects/demo/subagents/extra.jsonl"} {
+		write(name, line)
+	}
+	if projects(home, []string{".workbuddy", ".codebuddy"}, now.Add(-time.Minute), now) != 1 {
+		t.Fatal("mirrored local tasks")
 	}
 }
