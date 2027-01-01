@@ -1,0 +1,35 @@
+name: 误报、漏报或显示异常 · Bug report
+description: 帮助定位任务、额度、权限或界面问题 / Report incorrect activity, quotas or UI behavior.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开页面。请勿粘贴日志、命令行参数、令牌或聊天内容。截图前请遮住账号、项目名和路径。
+        This is public. Keep logs, arguments, tokens and chats private. Redact accounts, project names and paths.
+  - type: input
+    id: environment
+    attributes:
+      label: 系统、星轨与客户端版本 / macOS, Orbit and client versions
+      placeholder: macOS 27.3.1 · Orbit 1.8.0 · Grok Bot
+    validations:
+      required: true
+  - type: dropdown
+    id: issue
+    attributes:
+      label: 问题类型 / Category
+      options:
+        - 正在执行但没显示 / Missed task
+        - 空闲仍显示运行 / False positive
+        - 额度或重置时间 / Quota or reset
+        - 授权或连接 / Access or connection
+        - 安装或界面 / Installation or UI
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 当时在做什么，期望与实际结果是什么？ / Steps, expected and actual behavior
+      description: 如有帮助，请注明是本机还是云端任务，侧栏是否展开。 / Mention local or cloud execution and sidebar visibility if relevant.
+    validations:
+      required: true

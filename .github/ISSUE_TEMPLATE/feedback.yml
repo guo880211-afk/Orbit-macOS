@@ -1,0 +1,20 @@
+name: 试用反馈或功能建议 · Feedback
+description: 哪个功能最有用？下一步希望星轨支持什么？ / What would you like to see next?
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢试用星轨。请不要公开账号、密钥、会话内容或原始日志。
+        Thanks for trying Orbit. Please leave out account details, keys, conversations and raw logs.
+  - type: input
+    id: tool
+    attributes:
+      label: 工具或场景 / Tool or workflow
+      placeholder: Codex + Grok Bot
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望星轨保留或改进什么？ / What should Orbit keep or improve?
+      placeholder: 例如，多个任务同时运行时，你最想在小条上看到什么？
+    validations:
+      required: true
