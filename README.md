@@ -1,14 +1,22 @@
 # 星轨 Orbit
 
-**在 Mac 菜单栏看哪些 AI 还在执行任务、本周还剩多少额度。** 点开浮窗，再看每个任务的上下文和下一次重置时间。
+**在 macOS 和 Windows 上，一眼看出哪些 AI 还在执行任务，Codex 本周还剩多少额度。** 点开浮窗查看上下文和重置时间。
 
-[下载主程序 · Apple Silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip)　·　[版本说明与校验值](https://github.com/guo880211-afk/Orbit-macOS/releases/latest)　·　[English](README.en.md)　·　[提个建议](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
+[下载 macOS · Apple Silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip)　·　[下载 Windows x64 预览版](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0-win.1/Orbit-1.8.0-win.1-Windows-x64.exe)　·　[Mac 版本说明与校验值](https://github.com/guo880211-afk/Orbit-macOS/releases/latest)　·　[English](README.en.md)　·　[提个建议](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
+
+## Windows 预览版
+
+Windows 10 / 11 x64 用户可下载上方的独立程序。启动 Codex 或反重力后，绿点会标记有本地任务在执行的客户端。点击 Codex 行可看周剩余、重置时间和 CTX。浮窗支持拖动、缩成小条和隐藏到系统托盘。
+
+预览版未签名。反重力额度、Grok、WorkBuddy 和其他云端任务暂未接入 Windows。[安装与检测范围](docs/windows.md) · [Windows 发布说明与 SHA-256](https://github.com/guo880211-afk/Orbit-macOS/releases/tag/v1.8.0-win.1)
+
+## macOS 版
 
 ![星轨的菜单栏小条和浮窗。Codex、反重力与 Grok Bot 在执行任务，Grok Build 空闲。](docs/assets/orbit.png)
 
 *界面使用演示数据。Grok Build 和 Grok Bot 共用 87.5% 的周余额，只有正在执行的 Bot 亮绿点。*
 
-## 从菜单栏到任务详情
+### 从菜单栏到任务详情
 
 - **看绿点。** 把任务交给几个助手后，可以切回编辑器。图标旁的绿点随执行状态呼吸，任务停止后消失。后台待机和额度查询本身不会点亮它。
 - **点百分比。** 小条只显示周剩余。展开后，反重力的 Gemini 和第三方模型分开显示，每组还有 5 小时余额和本地重置时间。
@@ -21,7 +29,7 @@
 
 </details>
 
-## 第一次使用
+### 第一次使用
 
 1. 在 **Apple Silicon Mac，macOS 14 或更高版本** 上，下载 [Orbit 1.8.0](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip)，解压并把 `星轨 Orbit.app` 拖入「应用程序」。
 2. 启动星轨，照常使用 Codex 或反重力。把浮窗拖到顺手的位置，点右上角收进菜单栏附近。点小条恢复，右键点菜单栏圆环可刷新或设置开机自启。
@@ -29,7 +37,7 @@
 
 > 两份下载均为本地临时签名，未经 Apple 公证，macOS 可能阻止打开。可先核对 [SHA-256](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/SHA256SUMS.txt) 或[从源码构建](docs/build.md)。请保留系统安全保护，参阅 [Apple 的安全打开说明](https://support.apple.com/en-us/102445)。
 
-## 哪些工具能显示什么
+### macOS 支持哪些工具
 
 | 工具 | 运行状态 | 可用额度 |
 | --- | --- | --- |
@@ -41,7 +49,7 @@
 
 星轨按本机工具和可用信号显示内容。**缺失数据以「—」或「待更新」表示。** 云端列表不可见时可能漏报，尤其是只在远端执行的 Bot。部分客户端适配仅用样例测试，详见[兼容条件与已知限制](docs/guide.md#support)。
 
-## 权限与隐私
+### macOS 权限与隐私
 
 主程序从本机进程和会话记录判断任务状态。额度和部分云任务查询会通过已登录的命令行工具访问对应服务。星轨没有自建数据接收服务。任务详情可能露出项目名和目录，分享截图前请遮挡。
 

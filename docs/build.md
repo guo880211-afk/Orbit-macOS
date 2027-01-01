@@ -2,7 +2,9 @@
 
 [项目主页](../README.md) · [English overview](../README.en.md)
 
-## 环境 · Requirements
+[Windows x64 构建与测试 · Windows build](windows.md)
+
+## macOS 环境 · Requirements
 
 - Apple Silicon，目标系统 macOS 14.0 及以上。主程序使用 SwiftUI、AppKit 与系统 SQLite。
 - 构建监测组件或运行完整测试需要包含单应用辅助功能接口的 **macOS 27.3 SDK**。本次验证使用 Swift 6.4.4 和 macOS 27.3 SDK。使用 Xcode 或匹配的 Command Line Tools，无须下载第三方 Swift 包。

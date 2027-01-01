@@ -9,8 +9,8 @@ body:
   - type: input
     id: environment
     attributes:
-      label: 系统、星轨与客户端版本 / macOS, Orbit and client versions
-      placeholder: macOS 27.3.1 · Orbit 1.8.0 · Grok Bot
+      label: 系统、星轨与客户端版本 / OS, Orbit and client versions
+      placeholder: Windows 11 x64 · Orbit 1.8.0-win.1 · Codex
     validations:
       required: true
   - type: dropdown

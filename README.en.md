@@ -1,20 +1,28 @@
-# Orbit for macOS · 星轨
+# Orbit for macOS and Windows · 星轨
 
 **See which AI agents are working and how much of your weekly quota remains.** Click the floating strip for reset times, task duration and context usage.
 
-[Download for Apple silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip) · [Release notes and checksums](https://github.com/guo880211-afk/Orbit-macOS/releases/latest) · [简体中文](README.md) · [Suggest a feature](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
+[Download for Apple silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip) · [Windows x64 preview](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0-win.1/Orbit-1.8.0-win.1-Windows-x64.exe) · [Mac release notes and checksums](https://github.com/guo880211-afk/Orbit-macOS/releases/latest) · [简体中文](README.md) · [Suggest a feature](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
+
+## Windows preview
+
+Download the standalone, unsigned Windows 10/11 x64 app above. A draggable panel, compact strip and tray icon show recent local Codex and Antigravity activity. Click the Codex row for weekly balance, reset time and remaining context. The interface is in Chinese.
+
+Antigravity quotas, Grok, WorkBuddy and cloud-only tasks are currently outside the Windows preview. [Windows guide](docs/windows.md#english) · [Release notes and SHA-256](https://github.com/guo880211-afk/Orbit-macOS/releases/tag/v1.8.0-win.1)
+
+## macOS
 
 ![Orbit's compact strip and expanded panel showing three active tasks, weekly limits and reset times](docs/assets/orbit-en.png)
 
 *Sample data. Grok Build and Grok Bot share one weekly balance. Only Bot has a green dot. The current app interface is in Chinese.*
 
-## Read the strip
+### Read the strip
 
 - A pulsing **green dot** marks a tool with an active task. Background helpers and quota checks alone do not light it up. Click the strip to restore the floating panel.
 - Click the **percentages** for reset times in your local time zone. Antigravity has separate Gemini and third-party model groups, each with weekly and five-hour windows when available.
 - Click a **task** for [context and token details](docs/assets/context.png). In the example, Codex has **72%** of the weekly quota left. **CTX 71%** belongs to a single session.
 
-## Install
+### Install on macOS
 
 1. On an **Apple silicon Mac running macOS 14 or later**, unzip [Orbit 1.8.0](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip). Move `星轨 Orbit.app` to Applications.
 2. Launch Orbit and use your regular AI tools. Drag the panel to reposition it. The top-right button collapses it into a small strip near the menu bar. Right-click the Orbit menu bar icon to refresh or launch at login.
@@ -22,7 +30,7 @@
 
 > Both apps are ad hoc signed and have not been notarized by Apple. macOS may block downloaded builds. Check the [SHA-256 hashes](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/SHA256SUMS.txt) or [build from source](docs/build.md). Keep system protections enabled. See [Apple's guide to opening apps safely](https://support.apple.com/en-us/102445).
 
-## Coverage
+### macOS coverage
 
 | Tool | Activity | Quota |
 | --- | --- | --- |
@@ -34,7 +42,7 @@
 
 Missing values can appear as a dash or pending refresh. Cloud jobs can go undetected when a client hides its task list. Some integrations were tested with fixtures only. See [requirements and limitations](docs/guide.en.md#support).
 
-## Privacy
+### macOS privacy
 
 Orbit uses local process and session data. Supported command-line tools may contact their own services using existing sign-ins for quota and cloud checks. Orbit runs without a developer-operated backend. Project names and paths can appear in the panel, so redact screenshots before sharing.
 

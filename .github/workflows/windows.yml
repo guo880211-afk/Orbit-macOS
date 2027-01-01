@@ -1,0 +1,34 @@
+name: Windows
+on:
+  push:
+    paths: ['windows/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+      - run: go test -v ./...
+      - run: go vet ./...
+      - run: ./build.ps1
+      - name: Launch the GUI using synthetic data
+        run: |
+          $p = Start-Process -FilePath .\Orbit.exe -ArgumentList '--demo' -PassThru
+          try {
+            Start-Sleep -Seconds 4
+            $p.Refresh()
+            if ($p.HasExited -or !$p.MainWindowHandle -or !$p.Responding) { throw "Orbit did not open" }
+            if (!$p.CloseMainWindow() -or !$p.WaitForExit(5000) -or $p.ExitCode -ne 0) { throw "Orbit did not close" }
+          } finally { if (!$p.HasExited) { $p.Kill() } }
