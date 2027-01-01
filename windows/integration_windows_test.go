@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -137,9 +139,11 @@ func TestScopedApp(t *testing.T) {
 	for _, name := range []string{botName, buddyName} {
 		got := readPanel(ctx, name, c)
 		if name == botName && (got.Count != 1 || len(got.Meters) != 0) {
+			traceFixture(t, ctx, c.path, pid, name)
 			t.Fatalf("expected only Bot list, got %+v", got)
 		}
 		if name == buddyName && (got.Count != 0 || len(got.Meters) != 1 || got.Meters[0].Value != "39%") {
+			traceFixture(t, ctx, c.path, pid, name)
 			t.Fatalf("expected only usage panel, got %+v", got)
 		}
 	}
@@ -147,4 +151,36 @@ func TestScopedApp(t *testing.T) {
 	if got := readPanel(ctx, botName, c); got.Count != 0 || got.Known {
 		t.Fatal("different executable path accepted")
 	}
+}
+
+func TestNoDiscoveryFromSharedSubscription(t *testing.T) {
+	inv := inventory{apps: map[string]client{botName: {path: "bot", since: now}}}
+	displayed := inv.local(t.TempDir(), now, nil)
+	if len(displayed) != 1 || displayed[0].Name != botName {
+		t.Fatal(displayed)
+	}
+}
+func TestCancelClearsObservations(t *testing.T) {
+	p := polling{}
+	ctx, cancel := context.WithCancel(context.Background())
+	p[botName] = &request{cancel: cancel, last: result{observation: observation{Known: true, Count: 1}}}
+	got := p.collect(inventory{}, settings{}, now)
+	if ctx.Err() == nil || len(p) != 0 || got.panels[botName].Count != 0 {
+		t.Fatal("disconnect kept cached task")
+	}
+}
+
+// Only called for the test-owned process. Trace control kinds and flags,
+// never names, paths, or contents of actual client windows.
+func traceFixture(t *testing.T, ctx context.Context, path string, pid uint32, name string) {
+	body, _ := json.Marshal(map[string]any{"Path": path, "PIDs": []uint32{pid}, "Name": name})
+	code := strings.NewReplacer(
+		"if ($p.Path", "Write-Host 'fixture-process' ($p.Path -eq $target.Path) $p.MainWindowHandle; if ($p.Path",
+		"if ($root.Current", "Write-Host 'fixture-root' $root.Current.ProcessId $p.Id $root.Current.IsOffscreen; if ($root.Current",
+		"$v = $node.Current", "$v = $node.Current; Write-Host 'fixture-control' $v.ControlType.ProgrammaticName $v.ProcessId $v.IsOffscreen $zone",
+	).Replace(sidebarScript)
+	cmd := exec.CommandContext(ctx, powerShell(), "-NoProfile", "-NonInteractive", "-Command", code)
+	cmd.Stdin = bytes.NewReader(append(body, '\n'))
+	data, err := cmd.CombinedOutput()
+	t.Logf("fixture trace %v %s", err, data)
 }
