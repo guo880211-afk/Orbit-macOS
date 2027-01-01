@@ -10,7 +10,7 @@ body:
     id: environment
     attributes:
       label: 系统、星轨与客户端版本 / OS, Orbit and client versions
-      placeholder: Windows 11 x64 · Orbit 1.8.0-win.1 · Codex
+      placeholder: Windows 11 x64 · Orbit 1.8.0-win.2 · Codex
     validations:
       required: true
   - type: dropdown

@@ -2,13 +2,21 @@
 
 **在 macOS 和 Windows 上，一眼看出哪些 AI 还在执行任务，Codex 本周还剩多少额度。** 点开浮窗查看上下文和重置时间。
 
-[下载 macOS · Apple Silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip)　·　[下载 Windows x64 预览版](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0-win.1/Orbit-1.8.0-win.1-Windows-x64.exe)　·　[Mac 版本说明与校验值](https://github.com/guo880211-afk/Orbit-macOS/releases/latest)　·　[English](README.en.md)　·　[提个建议](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
+[下载 macOS · Apple Silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip)　·　[下载 Windows x64 预览版](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0-win.2/Orbit-1.8.0-win.2-Windows-x64.exe)　·　[Mac 版本说明与校验值](https://github.com/guo880211-afk/Orbit-macOS/releases/latest)　·　[English](README.en.md)　·　[提个建议](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
 
-## Windows 预览版
+## Windows 预览版 · 1.8.0-win.2
 
-Windows 10 / 11 x64 用户可下载上方的独立程序。启动 Codex 或反重力后，绿点会标记有本地任务在执行的客户端。点击 Codex 行可看周剩余、重置时间和 CTX。浮窗支持拖动、缩成小条和隐藏到系统托盘。
+下载单个程序，打开日常使用的 AI 客户端。小条显示应用图标和周剩余，绿点表示正在执行。点小条恢复浮窗，再点对应行查看详情。
 
-预览版未签名。反重力额度、Grok、WorkBuddy 和其他云端任务暂未接入 Windows。[安装与检测范围](docs/windows.md) · [Windows 发布说明与 SHA-256](https://github.com/guo880211-afk/Orbit-macOS/releases/tag/v1.8.0-win.1)
+| 工具 | Windows 可显示的内容 | 如何接入 |
+| --- | --- | --- |
+| Codex | 本地任务、周剩余、重置时间、CTX | 自动读取兼容的会话记录 |
+| 反重力 | 本地任务，Gemini 和 Claude/GPT 两组周剩余、5 小时剩余及各自重置时间 | 右键接入已登录的 `agy.exe` |
+| Grok Build、Grok Bot | 两个独立状态，合用一份周剩余和重置时间。支持明确标记的云任务 | 右键接入 `grok.exe`，Bot 还能单独开启侧栏 |
+| WorkBuddy | 本地执行、可见云任务状态、面板中可识别的额度、积分和重置时间 | 右键开启 WorkBuddy 列表与用量 |
+| Claude、Cursor、Gemini | 兼容的任务列表和用量面板 | 逐个开启 |
+
+面向 Windows 10 / 11 x64，未签名。已用模拟客户端在 Windows 测试，真实客户端版本和登录状态会影响识别。云端状态缺失时显示「未确认」。[设置与限制](docs/windows.md) · [下载与校验](https://github.com/guo880211-afk/Orbit-macOS/releases/tag/v1.8.0-win.2)
 
 ## macOS 版
 

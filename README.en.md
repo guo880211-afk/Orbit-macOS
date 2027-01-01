@@ -2,13 +2,18 @@
 
 **See which AI agents are working and how much of your weekly quota remains.** Click the floating strip for reset times, task duration and context usage.
 
-[Download for Apple silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip) · [Windows x64 preview](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0-win.1/Orbit-1.8.0-win.1-Windows-x64.exe) · [Mac release notes and checksums](https://github.com/guo880211-afk/Orbit-macOS/releases/latest) · [简体中文](README.md) · [Suggest a feature](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
+[Download for Apple silicon](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0/Orbit-1.8.0-macOS-arm64.zip) · [Windows x64 preview](https://github.com/guo880211-afk/Orbit-macOS/releases/download/v1.8.0-win.2/Orbit-1.8.0-win.2-Windows-x64.exe) · [Mac release notes and checksums](https://github.com/guo880211-afk/Orbit-macOS/releases/latest) · [简体中文](README.md) · [Suggest a feature](https://github.com/guo880211-afk/Orbit-macOS/issues/new?template=feedback.yml)
 
-## Windows preview
+## Windows preview · 1.8.0-win.2
 
-Download the standalone, unsigned Windows 10/11 x64 app above. A draggable panel, compact strip and tray icon show recent local Codex and Antigravity activity. Click the Codex row for weekly balance, reset time and remaining context. The interface is in Chinese.
+Download the unsigned Windows 10/11 x64 executable above. The UI is in Chinese. Click a row for details or right-click to connect a provider.
 
-Antigravity quotas, Grok, WorkBuddy and cloud-only tasks are currently outside the Windows preview. [Windows guide](docs/windows.md#english) · [Release notes and SHA-256](https://github.com/guo880211-afk/Orbit-macOS/releases/tag/v1.8.0-win.1)
+- **Codex** shows local activity, weekly quota, reset time and remaining context.
+- **Antigravity** shows local activity. Connect a signed-in `agy.exe` for separate Gemini and Claude/GPT weekly and five-hour limits and resets.
+- **Grok Build and Grok Bot** have independent activity indicators and a shared weekly balance. Connect `grok.exe` for quota and attributed cloud jobs. Bot also has an optional sidebar reader.
+- **WorkBuddy** supports local activity, visible task badges, credits and usage windows. Enable sidebar access per app. Claude, Cursor and Gemini also have compatible list readers.
+
+Windows tests use synthetic clients. Actual coverage depends on the client's accessible controls, CLI version and login. [Setup and limits](docs/windows.md#english) · [Download and SHA-256](https://github.com/guo880211-afk/Orbit-macOS/releases/tag/v1.8.0-win.2)
 
 ## macOS
 
